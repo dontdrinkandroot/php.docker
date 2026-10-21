@@ -1,4 +1,4 @@
-FROM alpine:3.23
+FROM alpine:3.24
 LABEL maintainer="Philip Washington Sorst <philip@sorst.net>"
 
 ENV COMPOSER_HOME="/opt/composer"

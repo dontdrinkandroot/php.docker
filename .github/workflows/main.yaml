@@ -74,6 +74,7 @@ jobs:
                   context: ./build
                   file: ./build/Dockerfile
                   push: true
+                  pull: true
                   tags: |
                       ${{ env.DOCKERHUB_REGISTRY }}/${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }}:build-${{ steps.vars.outputs.safe_branch }}
                       ${{ env.GHCR_REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:build-${{ steps.vars.outputs.safe_branch }}
@@ -87,6 +88,7 @@ jobs:
                   file: ./symfony/Dockerfile
                   target: base
                   push: true
+                  pull: true
                   tags: |
                       ${{ env.DOCKERHUB_REGISTRY }}/${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }}:symfony-base-${{ steps.vars.outputs.safe_branch }}
                       ${{ env.GHCR_REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:symfony-base-${{ steps.vars.outputs.safe_branch }}
@@ -100,6 +102,7 @@ jobs:
                   file: ./symfony/Dockerfile
                   target: dev
                   push: true
+                  pull: true
                   tags: |
                       ${{ env.DOCKERHUB_REGISTRY }}/${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }}:symfony-dev-${{ steps.vars.outputs.safe_branch }}
                       ${{ env.GHCR_REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:symfony-dev-${{ steps.vars.outputs.safe_branch }}
@@ -113,6 +116,7 @@ jobs:
                   file: ./symfony/Dockerfile
                   target: prod
                   push: true
+                  pull: true
                   tags: |
                       ${{ env.DOCKERHUB_REGISTRY }}/${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }}:symfony-prod-${{ steps.vars.outputs.safe_branch }}
                       ${{ env.GHCR_REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:symfony-prod-${{ steps.vars.outputs.safe_branch }}

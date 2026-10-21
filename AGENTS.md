@@ -4,8 +4,8 @@
 
 `php.docker` builds and publishes reusable Docker images for PHP development and deployment. The repository contains two image families:
 
-- `build/`: a general-purpose PHP 8.5 build image based on Alpine Linux, with Composer, Node.js, pnpm/yarn, common PHP extensions, and Xdebug.
-- `symfony/`: FrankenPHP images for Symfony applications, based on FrankenPHP 1.12.7 and PHP 8.5.
+- `build/`: a general-purpose PHP 8.5 build image based on Alpine Linux 3.24, with Composer, Node.js, pnpm/yarn, common PHP extensions, and Xdebug.
+- `symfony/`: FrankenPHP images for Symfony applications, based on FrankenPHP 1.13.1 and PHP 8.5.
 
 There is no application source code, Composer project, JavaScript project, or automated unit-test suite in this repository. Changes primarily affect Docker build inputs, runtime shell scripts, PHP configuration, and Caddy configuration.
 
@@ -22,6 +22,12 @@ There is no application source code, Composer project, JavaScript project, or au
 - `build.sh`: builds all local image variants using the current Git branch in each tag.
 - `deploy.sh`: pushes the four tags produced by `build.sh`.
 - `.github/workflows/main.yaml`: builds and publishes all images to Docker Hub and GHCR on branch pushes, weekly schedule, or manual dispatch.
+
+## Build Dockerfile
+
+`build/Dockerfile` is a single-stage image on `alpine:3.24`. PHP 8.5 comes from Alpine's `community` repository as `php85` plus per-extension packages (`php85-*`, `php85-pecl-*`), and `/usr/bin/php` is symlinked to `/usr/bin/php85`. Composer is installed from `getcomposer.org`, and `pnpm`/`yarn` come from the Alpine repository (pnpm 11 on 3.24). PHP config is copied into `/etc/php85/conf.d/`.
+
+Bumping the Alpine version requires checking that every `php85-*` package in the `apk add` list still exists on the new branch — `dl-cdn.alpinelinux.org/alpine/vX.YZ/{main,community}/x86_64/APKINDEX.tar.gz` lists them without building. Alpine also bumps `pnpm` with each release, which can change lockfile compatibility for consumers.
 
 ## Symfony Dockerfile
 
@@ -80,12 +86,13 @@ Startup work is only performed when the first argument is `frankenphp`, `php`, o
 
 The dev and prod Caddyfiles use native Caddyfile env substitution (`{$VAR:default}`) for bounded thread/worker counts:
 
-- `FRANKENPHP_NUM_THREADS` defaults to `4`.
-- `FRANKENPHP_WORKER_COUNT` defaults to `2`.
-- Constraint: `num_threads` must be greater than the worker count or FrankenPHP fails at startup.
-- Values must be valid integers when set; without these directives FrankenPHP defaults to 2x the CPU count for both.
+- `FRANKENPHP_NUM_THREADS` defaults to `2` and counts only the threads serving requests no worker handles.
+- `FRANKENPHP_WORKER_COUNT` defaults to `2` and comes on top of `num_threads`, so the default total is 4 threads.
+- Worst-case PHP memory is roughly `(num_threads + worker count) * PHP_MEMORY_LIMIT`.
+- Do not set `max_threads` unless autoscaling is intended: it caps all threads including workers, and startup fails when it is below `num_threads` plus the worker threads.
+- Values must be valid integers when set; without these directives FrankenPHP defaults to what is left of 2x the CPU count once workers have their threads (minimum 1 regular thread).
 
-In FrankenPHP 1.12.x the worker count sub-directive is `num` (not `count` as in older docs/versions).
+Since FrankenPHP 1.13 the worker count sub-directive is `num` (not `count` as in older docs/versions). `num_threads` changed meaning in 1.13: before it was a total including worker threads, and 1.12 required it to be greater than the worker count. Any config brought over from 1.12 needs `num_threads` reduced by the worker count to keep the same thread total.
 
 ## Change Guidelines
 
@@ -97,6 +104,15 @@ In FrankenPHP 1.12.x the worker count sub-directive is `num` (not `count` as in 
 - Update `README.md` when changing image tags, exposed ports, supported extensions, environment variables, startup behavior, or user-visible features.
 - Do not push images as part of ordinary validation. `deploy.sh` publishes to registries and should only be used for an intentional release/publish operation.
 - Do not modify generated IDE metadata under `.idea/` unless the task specifically requires it.
+
+## Base Images and Security Updates
+
+Both Dockerfiles build on floating tags: `alpine:3.24` in `build/Dockerfile` and `dunglas/frankenphp:${FRANKENPHP_VERSION}-php8.5` in `symfony/Dockerfile`. Those tags are repointed at new digests when Alpine or PHP ship updates, including security releases, so a build that reuses a cached base image produces an image that looks current but is not.
+
+- `build.sh` passes `--pull` on every `docker build`, and every `docker/build-push-action` step in `.github/workflows/main.yaml` sets `pull: true`. Keep both when adding build steps.
+- Verify the PHP patch level inside a fresh image rather than trusting the tag: `docker run --rm <image> php -v`.
+- Upstream reference points when a PHP security release lands: `docker-library/php` (maintains `library/php`, including the `-zts` variants FrankenPHP needs), `docker-library/official-images` PRs, `pkgs.alpinelinux.org` for the Alpine `php85` package, and `php/frankenphp` release notes.
+- FrankenPHP rebuilds its Docker tags from a daily scheduled workflow, so a Docker Hub tag can change digest without an upstream release. A new FrankenPHP version tag is only cut manually after the rebuilt PHP base images exist.
 
 ## CI and Image Tags
 

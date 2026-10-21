@@ -4,7 +4,7 @@ Docker images for PHP development and deployment.
 
 ## Build Image
 
-General-purpose PHP image based on Alpine 3.23 with PHP 8.5.
+General-purpose PHP image based on Alpine 3.24 with PHP 8.5.
 
 **Included tools:**
 - Composer (global installation)
@@ -25,7 +25,7 @@ docker build -t my-build-image -f build/Dockerfile build/
 
 ## Symfony Images
 
-FrankenPHP 1.12.7-based images for running Symfony applications with PHP 8.5.
+FrankenPHP 1.13.1-based images for running Symfony applications with PHP 8.5.
 
 ### Variants
 
@@ -78,14 +78,16 @@ This builds all variants tagged with the current git branch name:
 - Maximum PHP script execution time in seconds
 
 ### `FRANKENPHP_NUM_THREADS`
-- **Default**: `4` (dev and prod)
-- Number of PHP threads started by FrankenPHP
-- Must be greater than `FRANKENPHP_WORKER_COUNT`
+- **Default**: `2` (dev and prod)
+- Number of PHP threads for the requests no worker serves
+- Worker threads run **on top** of this, so the total is `FRANKENPHP_NUM_THREADS + FRANKENPHP_WORKER_COUNT` (default `4`)
+- Worst-case PHP memory is roughly `(FRANKENPHP_NUM_THREADS + FRANKENPHP_WORKER_COUNT) * PHP_MEMORY_LIMIT`
 - Lowering this value reduces memory consumption at the cost of request concurrency
 
 ### `FRANKENPHP_WORKER_COUNT`
 - **Default**: `2`
 - Number of Symfony worker threads handling requests (`index.php` worker)
+- Added on top of `FRANKENPHP_NUM_THREADS`
 - Lowering this value reduces memory consumption at the cost of request concurrency
 
 ### `DUMP_COMPOSER_ENV`

@@ -10,8 +10,10 @@
 
     # FrankenPHP configuration
     frankenphp {
-        # Fixed thread count to bound memory consumption (default on 8 cores would be 16 threads)
-        num_threads {$FRANKENPHP_NUM_THREADS:4}
+        # Threads for the requests no worker serves, worker threads come on top of this
+        # (default on 8 cores would be 14, plus the worker threads). 2 + 2 worker threads
+        # = 4 total, bounding worst-case PHP memory at 4 * PHP_MEMORY_LIMIT.
+        num_threads {$FRANKENPHP_NUM_THREADS:2}
 
         worker {
             # Use a worker for index.php to keep the application in memory for better performance

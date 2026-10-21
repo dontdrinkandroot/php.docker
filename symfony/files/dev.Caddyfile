@@ -3,8 +3,10 @@
     auto_https off
 
     frankenphp {
-        # Fixed thread count to bound memory consumption (default would be 2x the number of CPUs)
-        num_threads {$FRANKENPHP_NUM_THREADS:4}
+        # Threads for the requests no worker serves, worker threads come on top of this
+        # (default would be 2x the number of CPUs). 2 + 2 worker threads = 4 total,
+        # bounding worst-case PHP memory at 4 * PHP_MEMORY_LIMIT.
+        num_threads {$FRANKENPHP_NUM_THREADS:2}
 
         worker /app/public/index.php {
             # Fixed worker count to bound memory consumption (default would be 2x the number of CPUs)
