@@ -25,7 +25,7 @@ docker build -t my-build-image -f build/Dockerfile build/
 
 ## Symfony Images
 
-FrankenPHP 1.13.1-based images for running Symfony applications with PHP 8.5.
+FrankenPHP 1.13.2-based images for running Symfony applications with PHP 8.5.
 
 ### Variants
 

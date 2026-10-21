@@ -5,7 +5,7 @@
 `php.docker` builds and publishes reusable Docker images for PHP development and deployment. The repository contains two image families:
 
 - `build/`: a general-purpose PHP 8.5 build image based on Alpine Linux 3.24, with Composer, Node.js, pnpm/yarn, common PHP extensions, and Xdebug.
-- `symfony/`: FrankenPHP images for Symfony applications, based on FrankenPHP 1.13.1 and PHP 8.5.
+- `symfony/`: FrankenPHP images for Symfony applications, based on FrankenPHP 1.13.2 and PHP 8.5.
 
 There is no application source code, Composer project, JavaScript project, or automated unit-test suite in this repository. Changes primarily affect Docker build inputs, runtime shell scripts, PHP configuration, and Caddy configuration.
 
@@ -111,6 +111,8 @@ Both Dockerfiles build on floating tags: `alpine:3.24` in `build/Dockerfile` and
 
 - `build.sh` passes `--pull` on every `docker build`, and every `docker/build-push-action` step in `.github/workflows/main.yaml` sets `pull: true`. Keep both when adding build steps.
 - Verify the PHP patch level inside a fresh image rather than trusting the tag: `docker run --rm <image> php -v`.
+- The two families can ship different PHP patch levels, because they take PHP from different sources: `symfony/` inherits PHP from the FrankenPHP base image (8.5.12 as of FrankenPHP 1.13.2), `build/` gets `php85` from Alpine (`8.5.11-r0` on v3.24 and edge as of 2026-10-21). Alpine's secdb (`https://secdb.alpinelinux.org/v3.24/community.json`) usually announces a version before the package index carries it, so a security fix can be listed as pending while the repo still serves the old apk. Check with `curl -fsS https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/ | grep -o 'php85-8\.[0-9.]*-r[0-9]*\.apk'`; once the new build appears, the scheduled CI run or a manual `./build.sh` picks it up with no Dockerfile change.
+- FrankenPHP Docker tags are rebuilt with the newest PHP patch level independently of the FrankenPHP release, so an older `FRANKENPHP_VERSION` can already contain a newer PHP (for example `1.13.1-php8.5` was republished with PHP 8.5.12). Bump the version for the FrankenPHP fixes, and check the `PHP_VERSION` env var of the manifest (`docker manifest inspect dunglas/frankenphp:<tag>`) for the PHP fix.
 - Upstream reference points when a PHP security release lands: `docker-library/php` (maintains `library/php`, including the `-zts` variants FrankenPHP needs), `docker-library/official-images` PRs, `pkgs.alpinelinux.org` for the Alpine `php85` package, and `php/frankenphp` release notes.
 - FrankenPHP rebuilds its Docker tags from a daily scheduled workflow, so a Docker Hub tag can change digest without an upstream release. A new FrankenPHP version tag is only cut manually after the rebuilt PHP base images exist.
 
