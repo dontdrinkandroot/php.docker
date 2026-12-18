@@ -1,4 +1,4 @@
-FROM alpine:3.24
+FROM alpine:3.25
 LABEL maintainer="Philip Washington Sorst <philip@sorst.net>"
 
 ENV COMPOSER_HOME="/opt/composer"
@@ -33,6 +33,7 @@ RUN set -eux \
         php85-sodium \
         php85-tokenizer \
         php85-xml \
+        php85-xmlreader \
         php85-xmlwriter \
         php85-zip \
         pnpm \

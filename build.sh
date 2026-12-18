@@ -1,7 +1,7 @@
 #!/bin/sh
 BRANCH=$(git branch | sed -n -e 's/^\* \(.*\)/\1/p')
 
-# --pull on every build: the base images (alpine:3.24, dunglas/frankenphp:*-php8.5)
+# --pull on every build: the base images (alpine:3.25, dunglas/frankenphp:*-php8.5)
 # are repointed at new digests when Alpine or PHP ship updates, including security
 # releases. A cached base image would silently rebuild an unpatched image.
 docker build --progress=plain --pull -t dontdrinkandroot/php:build-$BRANCH -f build/Dockerfile build/ \

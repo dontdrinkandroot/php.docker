@@ -1,4 +1,4 @@
-ARG FRANKENPHP_VERSION=1.13.2
+ARG FRANKENPHP_VERSION=1.14.2
 ARG PHP_VERSION=8.5
 
 # Build a custom FrankenPHP binary with additional Caddy modules.
